@@ -4,8 +4,8 @@
  * Autor: Denil José Parada Cabrera - 24761
  * Fecha: 12/08/2025
  * Descripción: Laboratorio de programación con fork() en C++
- *              que incluye creación de procesos, jerarquías,
- *              sincronización y control de procesos zombi
+ *              que incluye creacion de procesos jerarquias
+ *              sincronizacion y control de procesos zombie
  ****************************************************/
 
 #include <iostream>
@@ -15,7 +15,7 @@
 #include <ctime>
 using namespace std;
 
-// Función para mostrar el menú principal
+// este menu es el que se muestra al inicio para escoger que actividad correr
 void mostrarMenu() {
     cout << "\n========================================" << endl;
     cout << "   LABORATORIO 04 - PROGRAMACION FORK" << endl;
@@ -31,16 +31,14 @@ void mostrarMenu() {
     cout << "Seleccione una opción: ";
 }
 
-/*****************************************************
- * Actividad I: Primer Hijo 
- *****************************************************/
+// actividad 1 crea un hijo y muestra sus pids y luego el padre espera que termine
 void actividadI() {
     cout << "\n=== Actividad I: Primer Hijo ===" << endl;
     
     pid_t pid = fork();
     
     if (pid == 0) {
-        // Proceso hijo
+        // aqui es el hijo
         cout << "HIJO: Mi PID es " << getpid() << endl;
         cout << "HIJO: El PID de mi padre es " << getppid() << endl;
         cout << "HIJO: Durmiendo por 3 segundos..." << endl;
@@ -48,7 +46,7 @@ void actividadI() {
         cout << "HIJO: Terminando..." << endl;
         exit(0);
     } else if (pid > 0) {
-        // Proceso padre
+        // aqui es el padre
         cout << "PADRE: He creado un hijo con PID " << pid << endl;
         cout << "PADRE: Esperando a que termine el hijo..." << endl;
         wait(NULL);
@@ -58,19 +56,17 @@ void actividadI() {
     }
 }
 
-/*****************************************************
- * Actividad II: Dos hijos, dos tareas
- *****************************************************/
+// actividad 2 crea 2 hijos uno imprime numeros y el otro letras
 void actividadII() {
     cout << "\n=== Actividad II: Dos hijos, dos tareas ===" << endl;
     
     pid_t pid1, pid2;
     
-    // Crear primer hijo
+    // primer hijo
     pid1 = fork();
     if (pid1 == 0) {
-        // Hijo 1: espera a que el padre termine de crear ambos hijos
-        sleep(1); // Pequeña espera para sincronización
+        // hijo 1 imprime del 1 al 5 con espera de 1 seg
+        sleep(1); 
         cout << "HIJO 1: Contando del 1 al 5:" << endl;
         for (int i = 1; i <= 5; i++) {
             cout << "HIJO 1: " << i << endl;
@@ -79,11 +75,11 @@ void actividadII() {
         cout << "HIJO 1: Terminando..." << endl;
         exit(0);
     } else if (pid1 > 0) {
-        // Crear segundo hijo inmediatamente
+        // segundo hijo
         pid2 = fork();
         if (pid2 == 0) {
-            // Hijo 2: espera a que termine el hijo 1
-            sleep(7); // Espera suficiente para que termine hijo 1 (1 inicial + 5 de conteo + 1 de margen)
+            // hijo 2 imprime letras A-E
+            sleep(7);
             cout << "HIJO 2: Imprimiendo letras A-E:" << endl;
             for (char c = 'A'; c <= 'E'; c++) {
                 cout << "HIJO 2: " << c << endl;
@@ -92,13 +88,11 @@ void actividadII() {
             cout << "HIJO 2: Terminando..." << endl;
             exit(0);
         } else if (pid2 > 0) {
-            // Proceso padre - mostrar mensajes después de crear ambos hijos
+            // padre espera a ambos hijos
             cout << "PADRE: He creado dos hijos con PIDs " << pid1 << " y " << pid2 << endl;
             cout << "PADRE: Esperando a que terminen ambos hijos..." << endl;
-            
-            // Esperar a ambos hijos
-            wait(NULL); // Esperar al primer hijo que termine
-            wait(NULL); // Esperar al segundo hijo que termine
+            wait(NULL); 
+            wait(NULL); 
             cout << "PADRE: Ambos hijos han terminado." << endl;
         } else {
             perror("Error en segundo fork()");
@@ -108,9 +102,7 @@ void actividadII() {
     }
 }
 
-/*****************************************************
- * Actividad III: Jerarquía de procesos {nieto} 
- *****************************************************/
+// actividad 3 crea un hijo y ese hijo crea un nieto el hijo espera al nieto
 void actividadIII() {
     cout << "\n=== Actividad III: Jerarquía de procesos {nieto} ===" << endl;
     
@@ -119,19 +111,19 @@ void actividadIII() {
     pid_hijo = fork();
     
     if (pid_hijo == 0) {
-        // Proceso hijo
+        // aqui es el hijo
         cout << "HIJO: Mi PID es " << getpid() << ", mi padre es " << getppid() << endl;
         
         pid_nieto = fork();
         if (pid_nieto == 0) {
-            // Proceso nieto
+            // aqui es el nieto
             cout << "NIETO: Mi PID es " << getpid() << ", mi padre es " << getppid() << endl;
             cout << "NIETO: Durmiendo por 2 segundos..." << endl;
             sleep(2);
             cout << "NIETO: Terminando..." << endl;
             exit(0);
         } else if (pid_nieto > 0) {
-            // El hijo espera al nieto
+            // el hijo espera al nieto
             cout << "HIJO: Esperando al nieto con PID " << pid_nieto << endl;
             wait(NULL);
             cout << "HIJO: El nieto ha terminado. Ahora termino yo." << endl;
@@ -140,8 +132,8 @@ void actividadIII() {
             perror("Error en fork() del nieto");
         }
     } else if (pid_hijo > 0) {
-        // Proceso padre
-                cout << "PADRE: Mi PID es " << getpid() << ", he creado un hijo con PID " << pid_hijo << endl;
+        // aqui es el padre
+        cout << "PADRE: Mi PID es " << getpid() << ", he creado un hijo con PID " << pid_hijo << endl;
         cout << "PADRE: Esperando al hijo..." << endl;
         wait(NULL);
         cout << "PADRE: El hijo ha terminado. Ahora termino yo." << endl;
@@ -150,15 +142,13 @@ void actividadIII() {
     }
 }
 
-/*****************************************************
- * Actividad IV: Multiprocesamiento y reloj
- *****************************************************/
+// actividad 4 crea 3 hijos y no los espera
 void actividadIV() {
     cout << "\n=== Actividad IV: Multiprocesamiento y reloj ===" << endl;
     
     pid_t pid1, pid2, pid3;
     
-    // Crear primer hijo
+    // primer hijo
     pid1 = fork();
     if (pid1 == 0) {
         for (int i = 0; i < 3; i++) {
@@ -168,7 +158,7 @@ void actividadIV() {
         exit(0);
     }
     
-    // Crear segundo hijo
+    // segundo hijo
     pid2 = fork();
     if (pid2 == 0) {
         for (int i = 0; i < 3; i++) {
@@ -178,7 +168,7 @@ void actividadIV() {
         exit(0);
     }
     
-    // Crear tercer hijo
+    // tercer hijo
     pid3 = fork();
     if (pid3 == 0) {
         for (int i = 0; i < 3; i++) {
@@ -188,13 +178,11 @@ void actividadIV() {
         exit(0);
     }
     
-    // El padre NO espera a los hijos
+    // el padre no espera a ningun hijo
     cout << "PADRE: He creado 3 hijos. No voy a esperarlos. Terminando..." << endl;
 }
 
-/*****************************************************
- * Actividad V: Control de procesos zombies
- *****************************************************/
+// actividad 5 muestra un proceso zombie y luego como evitarlo
 void actividadV() {
     cout << "\n=== Actividad V: Control de procesos zombies ===" << endl;
     
@@ -203,11 +191,11 @@ void actividadV() {
     pid_t pid = fork();
     
     if (pid == 0) {
-        // Proceso hijo
+        // hijo termina rapido
         cout << "HIJO: Mi PID es " << getpid() << ", terminando rápidamente..." << endl;
         exit(0);
     } else if (pid > 0) {
-        // Proceso padre
+        // padre no hace wait
         cout << "PADRE: He creado un hijo con PID " << pid << endl;
         cout << "PADRE: Durmiendo por 10 segundos SIN hacer wait()..." << endl;
         sleep(10);
@@ -234,9 +222,7 @@ void actividadV() {
     }
 }
 
-/*****************************************************
- * Actividad VI: Creación de múltiples procesos hijos y espera de su finalización 
- *****************************************************/
+// actividad 6 crea varios hijos segun el numero que el usuario diga y los espera
 void actividadVI() {
     cout << "\n=== Actividad VI: Creación de múltiples procesos hijos y espera de su finalización  ===" << endl;
     
@@ -249,18 +235,18 @@ void actividadVI() {
         return;
     }
     
-    // Inicializar generador de números aleatorios
+    // para random
     srand(time(NULL));
     
     cout << "PADRE: Creando " << n << " procesos hijos..." << endl;
     
-    // Crear todos los hijos en un bucle
+    // ciclo para crear hijos
     for (int i = 0; i < n; i++) {
         pid_t pid = fork();
         
         if (pid == 0) {
-            // Proceso hijo
-            int tiempo_dormir = (rand() % 5) + 1; // Entre 1 y 5 segundos
+            // hijo con tiempo random
+            int tiempo_dormir = (rand() % 5) + 1;
             cout << "Soy el hijo " << (i+1) << " con PID " << getpid() << endl;
             cout << "HIJO " << (i+1) << ": Voy a dormir por " << tiempo_dormir << " segundos..." << endl;
             sleep(tiempo_dormir);
@@ -270,10 +256,10 @@ void actividadVI() {
             perror("Error en fork()");
             return;
         }
-        // Si pid > 0, es el proceso padre que continúa el bucle para crear más hijos
+        // si es padre sigue creando
     }
     
-    // El padre espera a que terminen todos los hijos
+    // padre espera a todos
     cout << "PADRE: Esperando a que terminen todos los hijos..." << endl;
     
     int hijos_terminados = 0;
@@ -286,9 +272,7 @@ void actividadVI() {
     cout << "PADRE: Todos los hijos han terminado." << endl;
 }
 
-/*****************************************************
- * Funcion principal
- *****************************************************/
+// main para mostrar el menu y ejecutar la opcion que el usuario pida
 int main() {
     int opcion;
     
